@@ -51,18 +51,32 @@ st.set_page_config(
 # AI HELPER FUNCTIONS
 # =========================================================================
 
+def get_active_api_key() -> str:
+    """
+    Return the API key to use: a manually entered key in the sidebar takes
+    priority over the one loaded from the .env file.
+    """
+    manual_key = st.session_state.get("manual_api_key", "").strip()
+    return manual_key if manual_key else API_KEY
+
+
 @st.cache_resource(show_spinner=False)
-def _get_model():
-    """Create and cache a Gemini model client. Returns None if unavailable."""
-    if genai is None or not API_KEY:
+def _build_model(api_key: str):
+    """Create and cache a Gemini model client for a given key. Returns None if unavailable."""
+    if genai is None or not api_key:
         return None
-    genai.configure(api_key=API_KEY)
+    genai.configure(api_key=api_key)
     return genai.GenerativeModel(MODEL_NAME)
+
+
+def _get_model():
+    """Fetch (or build) the model client for the currently active API key."""
+    return _build_model(get_active_api_key())
 
 
 def ai_ready():
     """Check whether the Gemini client is configured and ready to use."""
-    return genai is not None and bool(API_KEY)
+    return genai is not None and bool(get_active_api_key())
 
 
 def call_gemini(prompt: str, temperature: float = 0.7):
@@ -72,8 +86,8 @@ def call_gemini(prompt: str, temperature: float = 0.7):
     """
     if not ai_ready():
         return None, (
-            "Gemini API is not configured. Please add your GEMINI_API_KEY "
-            "to a .env file (see .env.example) and restart the app."
+            "Gemini API is not configured. Enter your API key in the sidebar, "
+            "or add GEMINI_API_KEY to a .env file (see .env.example) and restart the app."
         )
 
     model = _get_model()
@@ -269,6 +283,7 @@ Respond as Study Buddy, in plain text (not JSON), continuing the conversation na
 def init_state():
     defaults = {
         "page": "Home",
+        "manual_api_key": "",
         "chat_history": [],
         "quiz_data": None,
         "quiz_answers": {},
@@ -292,9 +307,9 @@ init_state()
 def api_key_banner():
     if not ai_ready():
         st.warning(
-            "⚠️ **Gemini API key not found.** Add `GEMINI_API_KEY=your_key_here` "
-            "to a `.env` file in the project folder, then restart the app. "
-            "See the README for setup instructions.",
+            "⚠️ **Gemini API key not found.** Enter your key in the sidebar, "
+            "or add `GEMINI_API_KEY=your_key_here` to a `.env` file in the "
+            "project folder and restart the app.",
             icon="⚠️",
         )
 
@@ -684,8 +699,28 @@ def render_sidebar():
     st.session_state.page = choice
 
     st.sidebar.divider()
+    with st.sidebar.expander("🔑 Gemini API Key", expanded=not ai_ready()):
+        entered_key = st.text_input(
+            "Enter your Gemini API key",
+            value=st.session_state.manual_api_key,
+            type="password",
+            placeholder="AIza...",
+            help="Get a free key at https://aistudio.google.com/app/apikey. "
+                 "Stored only for this session — never written to disk.",
+        )
+        if entered_key != st.session_state.manual_api_key:
+            st.session_state.manual_api_key = entered_key
+            st.rerun()
+
+        if st.session_state.manual_api_key and st.button("Clear key", use_container_width=True):
+            st.session_state.manual_api_key = ""
+            st.rerun()
+
     status = "🟢 Connected" if ai_ready() else "🔴 Not configured"
-    st.sidebar.caption(f"Gemini API status: {status}")
+    source = ""
+    if ai_ready():
+        source = " (manual)" if st.session_state.manual_api_key.strip() else " (.env)"
+    st.sidebar.caption(f"Gemini API status: {status}{source}")
 
 
 def main():
