@@ -37,7 +37,7 @@ except ImportError:
 load_dotenv()
 
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-MODEL_NAME = "gemini-2.0-flash"
+MODEL_NAME = "gemini-3.5-flash"
 
 st.set_page_config(
     page_title="AI Study Buddy",
