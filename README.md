@@ -4,6 +4,9 @@ A single-file Streamlit web application powered by Google's Gemini API (`gemini-
 
 <img width="1354" height="627" alt="image" src="https://github.com/user-attachments/assets/1cf93ea1-da8d-4c8c-9638-2cf4470f25ac" />
 
+<img width="1365" height="672" alt="img" src="https://github.com/user-attachments/assets/5e8f84c1-500a-4b4c-adad-8d984df46dd0" />
+
+
 ---
 
 ## ✨ Features
