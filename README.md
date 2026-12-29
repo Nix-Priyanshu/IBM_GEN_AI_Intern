@@ -2,6 +2,8 @@
 
 A single-file Streamlit web application powered by Google's Gemini API (`gemini-2.0-flash`) designed to act as a personal AI tutor. Students can break down complex concepts, summarize study notes or PDFs, generate interactive multiple-choice quizzes, practice with flip-style flashcards, and ask follow-up questions in a conversational chat interface.
 
+<img width="1354" height="627" alt="image" src="https://github.com/user-attachments/assets/1cf93ea1-da8d-4c8c-9638-2cf4470f25ac" />
+
 ---
 
 ## ✨ Features
